@@ -68,6 +68,18 @@ public class SwiftPlayifyPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
                 let isplaying = player.isPlaying()
                 result(Bool(isplaying))
             }
+            else if(call.method == "getPlaybackSnapshot") {
+                let controller = player.player
+                let state = controller.playbackState
+                var snapshot: [String: Any] = [
+                    "playing": state == .playing || state == .seekingForward || state == .seekingBackward,
+                    "position": controller.currentPlaybackTime
+                ]
+                if let item = controller.nowPlayingItem {
+                    snapshot["songID"] = dartIdentifier(item.persistentID)
+                }
+                result(snapshot)
+            }
             else if(call.method == "setShuffleMode") {
                 guard let args = call.arguments as? [String: Any] else {
                     result(FlutterError(code: "invalidArgs", message: "Invalid Arguments", details: "The arguments were not provided!"))
