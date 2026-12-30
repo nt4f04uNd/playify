@@ -108,6 +108,20 @@ class Playify {
     return isPlaying;
   }
 
+  /// Reads playback state and position in seconds without loading artwork.
+  /// The song ID is null when the player has no current item.
+  Future<({bool playing, String? songID, double position})>
+      getPlaybackSnapshot() async {
+    final snapshot = await playerChannel.invokeMapMethod<String, Object?>(
+      'getPlaybackSnapshot',
+    );
+    return (
+      playing: snapshot!['playing'] as bool,
+      songID: snapshot['songID'] as String?,
+      position: snapshot['position'] as double,
+    );
+  }
+
   ///Skip to the previous song in the queue.
   Future<void> previous() async {
     await playerChannel.invokeMethod('previous');

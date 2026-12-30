@@ -6,6 +6,7 @@ import 'package:playify/playify.dart';
 void main() {
   const channel = MethodChannel('com.kaya.playify/playify');
   final log = <MethodCall>[];
+  final snapshot = <String, Object>{};
 
   final playify = Playify();
 
@@ -14,12 +15,31 @@ void main() {
   setUp(() {
     channel.setMockMethodCallHandler((MethodCall methodCall) async {
       log.add(methodCall);
+      if (methodCall.method == 'getPlaybackSnapshot') return snapshot;
     });
   });
 
   tearDown(() {
     log.clear();
+    snapshot.clear();
     channel.setMockMethodCallHandler(null);
+  });
+
+  test('getPlaybackSnapshot reads playback with or without a song ID',
+      () async {
+    snapshot.addAll({
+      'playing': true,
+      'songID': '-9223372036854775807',
+      'position': 42.5,
+    });
+
+    expect(await playify.getPlaybackSnapshot(),
+        (playing: true, songID: '-9223372036854775807', position: 42.5));
+    expect(log.single, isMethodCall('getPlaybackSnapshot', arguments: null));
+
+    snapshot.remove('songID');
+    expect(await playify.getPlaybackSnapshot(),
+        (playing: true, songID: null, position: 42.5));
   });
 
   group('setQueue', () {
@@ -32,7 +52,7 @@ void main() {
           arguments: <String, dynamic>{
             'songIDs': ids,
             'startPlaying': true,
-            'startID': null
+            'startID': 's1'
           },
         ),
       ]);
